@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroDesk • Personal workspace</title>
+  <link rel="stylesheet" href="style.css" />
+  <aside>
+    <strong><b>✳</b> NeuroDesk</strong>
+    <button class="primary" id="create">＋ &nbsp; New entry</button>
+    <nav></nav>
+    <footer>
+      <small>● &nbsp; LOCAL WORKSPACE</small>
+      <div id="model"></div>
+    </footer>
+  </aside>
+  <main>
+    <header>
+      <span id="crumb"></span><button id="upload">↑ &nbsp; Import file</button>
+    </header>
+    <input hidden type="file" id="file" accept=".pdf,.txt,.md" />
+    <section id="home">
+      <div class="hero">
+        <div class="mesh"></div>
+        <small>✳ &nbsp; DESK ASSISTANT</small>
+        <h1>What’s on your mind?</h1>
+        <form id="ask">
+          <textarea
+            required
+            maxlength="500"
+            aria-label="Question"
+            placeholder="Ask a question about your workspace…"
+          ></textarea>
+          <div class="line">
+            <select id="mode" aria-label="Mode">
+              <option>Ask</option>
+              <option>Report</option>
+              <option>Wikipedia</option>
+            </select>
+            <select id="scope" aria-label="Source"></select>
+            <button type="button" id="voice" title="Voice input">
+              Dictate
+            </button>
+            <button class="primary" aria-label="Send" id="send">↑</button>
+          </div>
+        </form>
+      </div>
+      <div id="answers"></div>
+    </section>
+    <div id="content"></div>
+  </main>
+  <dialog>
+    <form id="entry">
+      <div class="line">
+        <h2>New entry</h2>
+        <button type="button" id="close">✕</button>
+      </div>
+      <label
+        >Type<select name="kind">
+          <option>Memory</option>
+          <option>Task</option>
+          <option>Document</option>
+        </select></label
+      >
+      <label>Title<input name="title" required maxlength="180" /></label>
+      <label
+        >Details<textarea name="body" maxlength="200000" rows="6"></textarea>
+      </label>
+      <label id="date">Due date<input name="due" type="date" /></label>
+      <button class="primary">Save entry</button>
+    </form>
+  </dialog>
+  <div role="status" hidden id="toast"></div>
+  <script src="app.js"></script>
+</html>

@@ -1,5 +1,11 @@
 # Pocket ML Lab
 
+## [NeuroDesk · AI research workspace](NeuroDesk/)
+
+Search documents with page citations, visualize related notes, and turn reports into tasks. Built with FastAPI, scikit-learn, SQLite and optional local Ollama generation. [See the screenshot and setup guide](NeuroDesk/README.md).
+
+## Browser demos
+
 Two interactive machine learning projects in plain JavaScript. Open **index.html** in a modern browser. All computation runs locally. Inputs stay in memory and reset on reload.
 
 ## 01 · Ticket desk
