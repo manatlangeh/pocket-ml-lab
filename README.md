@@ -4,7 +4,7 @@
 
 [Play EVOLV](https://evolv-manatlangeh.wakingchalk64.chatgpt.site) · [How the swimmers evolve](EVOLV/README.md)
 
-Follow a swimmer, watch its neural network and split the ocean to test how a change in food affects survival.
+Design a swimmer, trace its family tree and watch its neural network respond to other creatures. Split the ocean to compare changing climates, volcanic eruptions and isolated populations.
 
 [![EVOLV simulation](EVOLV/reef.jpg)](EVOLV/)
 
