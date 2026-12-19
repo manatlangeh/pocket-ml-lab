@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090f19" />
+    <title>EVOLV · A living ocean</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1><img src="mark.svg" alt="" />EVOLV</h1>
+      <span class="seed">Seed <b id="seed"></b></span>
+      <span class="space"></span>
+      <button id="help" title="Field guide">
+        <i data-icon="book"></i>Field guide
+      </button>
+      <button id="split">
+        <i data-icon="split"></i><span>Split world</span>
+      </button>
+      <button id="new" class="raised"><i data-icon="dice"></i>New world</button>
+    </header>
+    <main>
+      <section id="tank" aria-label="Live simulation">
+        <div id="waters">
+          <div class="pool" id="original">
+            <canvas
+              id="sea"
+              aria-label="Simulated ocean. Select a creature to inspect it."
+            ></canvas>
+            <div class="comparison" id="badgeA"></div>
+          </div>
+          <div class="pool" id="experiment" hidden>
+            <canvas id="twin" aria-label="Experimental ocean B"></canvas>
+            <div class="comparison" id="badgeB"></div>
+          </div>
+        </div>
+        <div class="glass" id="clock">
+          <span id="live"></span><time id="elapsed"></time
+          ><span class="vline"></span><span id="generation"></span>
+        </div>
+        <div class="glass" id="zoom">
+          <button id="minus" aria-label="Zoom out">
+            <i data-icon="minus"></i>
+          </button>
+          <button id="fit" title="Reset view"></button>
+          <button id="plus" aria-label="Zoom in">
+            <i data-icon="plus"></i>
+          </button>
+        </div>
+        <div id="feedback" role="status" hidden></div>
+        <button id="cancel" hidden></button>
+        <div id="playback" class="glass">
+          <button id="play" class="primary"></button>
+          <button
+            id="step"
+            aria-label="Advance one tick"
+            title="Pause and step one tick"
+          >
+            <i data-icon="step"></i>
+          </button>
+          <span class="vline"></span>
+          <button data-speed="1" aria-pressed="true">1×</button
+          ><button data-speed="2">2×</button><button data-speed="5">5×</button
+          ><button data-speed="10">10×</button>
+          <span class="vline"></span>
+          <button id="restart" aria-label="Restart seed" title="Restart seed">
+            <i data-icon="reset"></i>
+          </button>
+        </div>
+      </section>
+      <aside>
+        <div id="tabs">
+          <button data-panel="world" aria-pressed="true">
+            <i data-icon="world"></i>World
+          </button>
+          <button data-panel="animal"><i data-icon="scan"></i>Creature</button>
+        </div>
+        <div class="inner" id="world">
+          <div id="forkInfo" hidden></div>
+          <section class="block">
+            <div class="row">
+              <h2>Population</h2>
+              <button
+                id="chartMode"
+                class="subtle"
+                title="Switch to mean inherited traits"
+              >
+                Show traits
+              </button>
+            </div>
+            <div class="counts">
+              <div>
+                <span><em></em>Gliders</span><strong id="gliders"></strong>
+              </div>
+              <div>
+                <span><em></em>Hunters</span><strong id="hunters"></strong>
+              </div>
+              <div>
+                <span><em></em>Plankton</span><strong id="food"></strong>
+              </div>
+            </div>
+            <div id="chartbox">
+              <svg
+                id="chart"
+                viewBox="0 0 300 87"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Glider and hunter counts over time"
+              ></svg>
+              <div class="row meta">
+                <span id="span"></span><span>Now</span>
+              </div>
+            </div>
+            <div id="traits" hidden></div>
+          </section>
+          <section class="block controls">
+            <div class="row">
+              <h2>Environment</h2>
+              <button class="subtle" id="defaults">Reset</button>
+            </div>
+            <label for="growth"
+              >Food growth <output id="growthOut"></output
+            ></label>
+            <input
+              type="range"
+              id="growth"
+              min="0"
+              max="200"
+              step="5"
+              value="100"
+            />
+            <label for="mutation"
+              >Mutation chance <output id="mutationOut"></output
+            ></label>
+            <input type="range" id="mutation" min="0" max="100" value="12" />
+            <label for="gravity"
+              >Gravity <output id="gravityOut"></output
+            ></label>
+            <input
+              type="range"
+              id="gravity"
+              min="-100"
+              max="100"
+              step="5"
+              value="0"
+            />
+          </section>
+          <section class="block">
+            <h2>Interventions</h2>
+            <div class="actions">
+              <button data-tool="bloom"><i data-icon="leaf"></i>Bloom</button>
+              <button id="drought">
+                <i data-icon="sun"></i><span>Drought</span>
+              </button>
+              <button data-tool="meteor">
+                <i data-icon="meteor"></i>Meteor
+              </button>
+              <button id="add"><i data-icon="plus"></i>Introduce</button>
+            </div>
+            <div class="actions" id="species" hidden>
+              <button data-tool="glider">6 gliders</button
+              ><button data-tool="hunter">2 hunters</button>
+            </div>
+            <p class="meta" id="hint">
+              Select a swimmer to see what its brain is doing.
+            </p>
+          </section>
+          <section class="block">
+            <div class="row">
+              <h2>Field log</h2>
+              <button id="export" class="subtle">Save CSV</button>
+            </div>
+            <div id="log"></div>
+          </section>
+        </div>
+        <div class="inner" id="animal" hidden>
+          <div id="empty">
+            <h2>Find a swimmer</h2>
+            <p>
+              Select one in the ocean or choose a living creature at random.
+            </p>
+          </div>
+          <section id="profile" hidden>
+            <div class="block">
+              <div class="row">
+                <h2 id="name"></h2>
+                <button id="follow" class="subtle">Follow</button>
+              </div>
+              <div class="row vital">
+                <canvas width="200" height="140" id="portrait"></canvas>
+                <div>
+                  <strong id="behavior"></strong>
+                  <div id="life" class="meta"></div>
+                </div>
+              </div>
+              <div class="row"><span>Energy</span><span id="fuel"></span></div>
+              <div class="track"><div id="energy"></div></div>
+              <p id="family" class="meta"></p>
+            </div>
+            <div class="block">
+              <h2>Inherited traits</h2>
+              <div id="genes"></div>
+              <p id="ancestry" class="meta"></p>
+            </div>
+            <div class="block">
+              <h2>Neural activity</h2>
+              <svg
+                id="neural"
+                viewBox="0 0 302 168"
+                role="img"
+                aria-label="Six sensors, five hidden neurons and two outputs"
+              ></svg>
+              <p class="meta">
+                Lines show connections. Bright nodes are active. Mint means
+                positive and coral means negative.
+              </p>
+            </div>
+          </section>
+          <div class="actions">
+            <button id="findGlider">Find glider</button
+            ><button id="findHunter">Find hunter</button>
+          </div>
+          <button class="wide" id="back">Back to world</button>
+        </div>
+        <footer>
+          <span
+            >EVOLV by
+            <a
+              href="https://github.com/manatlangeh"
+              target="_blank"
+              rel="noopener"
+              >manatlangeh</a
+            ></span
+          ><a
+            href="https://github.com/manatlangeh/pocket-ml-lab/tree/main/EVOLV"
+            target="_blank"
+            rel="noopener"
+            >Source code</a
+          >
+        </footer>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <template id="guide">
+      <p>
+        Every swimmer is trying to stay fed. Pick one to watch its sensors light
+        up. The dashed ring is its sight range and the line points to its
+        target.
+      </p>
+      <h3>Life in the water</h3>
+      <p>
+        <b class="mint">Gliders</b> eat golden plankton.
+        <b class="coral">Hunters</b> eat gliders, then rest for eight seconds.
+        Fast swimming and long sight cost energy. Big swimmers take wider bites
+        but turn more slowly.
+      </p>
+      <h3>Where the AI comes in</h3>
+      <p>
+        Six signals feed a tiny neural network that controls turning and thrust.
+        The starting brains already have basic reflexes. At 106 energy, an adult
+        can pass on its traits and brain to a child. Mutation chance applies to
+        each of 50 inherited numbers. Successful families spread through
+        reproduction.
+      </p>
+      <p>
+        Generation shows the deepest living family line. It can drop when that
+        line dies out. The population graph tracks the last two simulated
+        minutes.
+      </p>
+      <h3>Try a controlled experiment</h3>
+      <p>
+        Choose <b>Split world</b>. A stays unchanged while you adjust B. Turn
+        food growth down to 40% and watch for a delayed change in hunter
+        numbers. Use Show traits to compare both worlds. The clocks run
+        together. Keep either branch when you finish.
+      </p>
+      <h3>Make a disturbance</h3>
+      <p>
+        Positive gravity pulls swimmers down. Negative gravity pulls them up.
+        Bloom scatters up to 55 food particles. A meteor clears a circle.
+        Drought stops new food for 20 simulated seconds. Introduce brings in new
+        founders if a species disappears.
+      </p>
+      <h3>Navigation</h3>
+      <p>
+        Pause with Space, change speed with 1–4, step with the period key, and
+        cancel a tool with Escape. Zoom with the wheel or + and −, then drag to
+        pan. Experiments run in this tab. Reloading starts over. Save CSV
+        exports up to two minutes of counts.
+      </p>
+      <p class="meta">
+        A fictional ecosystem with a cap of 170 swimmers. The opening view skips
+        30 seconds so you can see the first generations. Restart seed goes to
+        the beginning.
+      </p>
+    </template>
+    <script src="ocean.js"></script>
+    <script src="art.js"></script>
+    <script src="desk.js"></script>
+  </body>
+</html>
