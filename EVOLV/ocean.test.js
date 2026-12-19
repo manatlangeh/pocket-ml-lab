@@ -38,7 +38,7 @@ test("zero mutation preserves parent's traits and independent network", () => {
   assert.deepEqual(child.traits, p.traits);
   assert.equal(child.mutations, 0);
 });
-test("100% mutation touches three traits and 47 neural parameters", () => {
+test("100% mutation touches all inherited numbers", () => {
   const w = create();
   const p = w.agents.at(-1);
   w.agents = [p];
@@ -46,7 +46,7 @@ test("100% mutation touches three traits and 47 neural parameters", () => {
   p.age = 10;
   w.rules.mutation = 100;
   step(w);
-  assert.equal(w.agents[1].mutations, 50);
+  assert.equal(w.agents[1].mutations, 80);
   assert.notDeepEqual(w.agents[1].net, p.net);
 });
 test("a predator gets one meal and then rests", () => {
@@ -104,4 +104,114 @@ test("long run stays bounded with valid ancestry and population accounting", () 
     }
   }
   assert.ok(w.recordGen > 2);
+});
+
+test("a designed founder's traits survive edits, births, and extinction in the family tree", () => {
+  const w = create();
+  const design = {
+    label: "Lumen",
+    hunter: false,
+    traits: [1, 1, 1],
+    dna: { ...w.agents[0].dna, eyes: 3 },
+  };
+  const p = require("./ocean").release(w, design, { x: 200, y: 100 });
+  design.dna.eyes = 1;
+  w.rules.mutation = 0;
+  w.agents = [p];
+  p.age = 8;
+  p.energy = 116;
+  step(w);
+  const child = w.agents[1];
+  assert.equal(child.dna.eyes, 3);
+  assert.equal(w.kin[child.id].label, "Lumen");
+  assert.deepEqual(w.kin[p.id].children, [child.id]);
+  assert.equal(w.kin[child.id].parent, p.id);
+  const other = structuredClone(w);
+  intervene(w, "meteor", p);
+  assert.equal(w.kin[child.id].cause, "Meteor");
+  assert.equal(other.kin[child.id].end, null);
+});
+test("a raised ridge blocks targets, movement and births across its boundary", () => {
+  const w = create(),
+    [a, b] = [w.agents[0], w.agents.at(-1)];
+  w.agents = [a, b];
+  Object.assign(a, { x: W / 2 - 0.1, y: 300, dir: 0, energy: 119, age: 7 });
+  Object.assign(b, { x: W / 2 + 0.1, y: 300 });
+  intervene(w, "divide");
+  step(w);
+  assert.equal(a.target, null);
+  assert.ok(a.x < W / 2 && b.x >= W / 2 && w.agents[2].x < W / 2);
+  assert.equal(w.deaths, 0);
+});
+test("neighbors can warn a glider beyond direct danger range and memory expires", () => {
+  const w = create(),
+    [h, sender, receiver] = [w.agents[0], ...w.agents.slice(-2)];
+  w.agents = [h, sender, receiver];
+  for (const [i, a] of w.agents.entries()) {
+    a.dna.social = 1;
+    a.traits[1] = 1;
+    a.x = [200, 250, 355][i];
+    a.y = 400;
+  }
+  step(w);
+  assert.ok(sender.pulse);
+  assert.ok(receiver.memory);
+  assert.equal(receiver.inputs[3], 0);
+  assert.equal(w.interactions.warnings, 1);
+  w.agents = [receiver];
+  run(w, 11);
+  assert.equal(receiver.memory, null);
+});
+test("a light-guided pack catch is shared or kept according to loyalty", () => {
+  for (const loyal of [true, false]) {
+    const w = create(),
+      [lead, peer, prey] = [w.agents[0], w.agents[1], w.agents.at(-1)];
+    w.agents = [lead, peer, prey];
+    lead.x = 110;
+    peer.x = 200;
+    prey.x = 201;
+    for (const p of w.agents) {
+      p.y = 300;
+      p.dna.social = 1;
+      p.energy = 50;
+    }
+    peer.dna.loyalty = loyal ? 1 : 0;
+    step(w);
+    assert.equal(w.interactions[loyal ? "shared" : "stolen"], 1);
+    assert.equal(lead.energy > 50, loyal);
+    assert.equal(w.kin[prey.id].cause, "Hunted");
+  }
+});
+test("a vent damages nearby swimmers and the planet returns to normal", () => {
+  const w = create(),
+    a = w.agents.at(-1);
+  w.agents = [a];
+  w.food = [];
+  w.rules.growth = 0;
+  Object.assign(a, require("./ocean").vent);
+  const normal = structuredClone(w);
+  intervene(w, "ice");
+  intervene(w, "volcano");
+  step(normal);
+  step(w);
+  assert.ok(a.energy < normal.agents[0].energy - 0.5);
+  assert.ok(w.sky.food < normal.sky.food);
+  run(w, 30);
+  assert.equal(w.eruption, 0);
+  assert.equal(w.ice, 0);
+  assert.ok(w.sky.light > 0.99);
+  run(w, 30);
+  assert.equal(w.sky.season, "Summer");
+});
+test("mass extinction preserves causes and leaves the other branch intact", () => {
+  const w = create(),
+    other = structuredClone(w);
+  intervene(w, "extinction");
+  assert.ok(w.deaths > 0 && w.agents.length > 0);
+  assert.equal(w.agents.length + w.deaths, other.agents.length);
+  assert.equal(
+    Object.values(w.kin).filter((a) => a.cause === "Mass extinction").length,
+    w.deaths,
+  );
+  assert.equal(other.deaths, 0);
 });
