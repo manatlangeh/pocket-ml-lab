@@ -1,0 +1,15 @@
+# Pocket ML Lab
+
+Two interactive machine learning projects in plain JavaScript. Open **index.html** in a modern browser. All computation runs locally. Inputs stay in memory and reset on reload.
+
+## 01 · Ticket desk
+
+Try “password reset”, then add “receipt” to Billing and type “receipt” into the message. The model rebuilds on every edit. Each team has a pooled training document. Multinomial naive Bayes uses equal priors, add-one smoothing and log scores normalized across teams. Unseen words are ignored. The tiny synthetic vocabulary is for experiments only. Percentages are uncalibrated.
+
+## 02 · Color survey
+
+Select a JPEG, WebP or PNG and change the cluster count. Each swatch shows a hex value and its approximate share of visible pixels. The canvas scales images to fit 240 × 200 pixels. K-means starts with the first visible pixel and adds farthest colors, then alternates assignment and averaging for up to 25 rounds. RGB distance can disagree with perceived similarity. Small details may disappear during resizing.
+
+## Development
+
+Run `node --test test.js` with Node 20 or newer. No packages are required. The algorithms live in models.js and the browser bindings in app.js.

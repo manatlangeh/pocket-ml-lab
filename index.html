@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket ML Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:5vh auto;padding:20px;max-width:1060px;background:#f3f3ec;color:#162f32;font:16px/1.5 system-ui}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+section{background:white;padding:6%;border:1px solid #dddeda;border-radius:22px;min-width:0}
+h1{font-size:clamp(40px,7vw,82px);letter-spacing:-.065em;margin:0 0 28px}
+h2{margin:8px 0;font-size:30px;letter-spacing:-.04em}
+small{font:bold 12px monospace;letter-spacing:2px;color:#136963}
+textarea,input,select{font:inherit;max-width:100%;margin:8px 0}
+textarea{width:100%;border:1px solid #bccac8;padding:12px;border-radius:10px}
+summary,select,input{cursor:pointer}
+canvas{width:100%;border-radius:12px;background:#eee}
+div{margin:14px 0;font-variant-numeric:tabular-nums}
+span{float:right}
+i{display:block;height:12px;border-radius:8px;margin-top:4px;background:#198276}
+#colors i{height:30px}
+</style>
+<small>● &nbsp; OFFLINE COLLECTION / 01–02</small>
+<h1>Pocket ML Lab</h1>
+<main>
+<section>
+<small>01 / NAIVE BAYES</small>
+<h2>Ticket desk</h2>
+<p>Type a support request to see which team should handle it. Scores update as you edit.</p>
+<label>Message<textarea id="message" rows="3">I was charged twice for my subscription</textarea></label>
+<article id="scores" aria-live="polite"></article>
+<details><summary>Edit training examples</summary>
+<label>Billing<textarea>charged twice refund payment card invoice subscription cost cancel bill refund charged</textarea></label>
+<label>Access<textarea>login password reset locked account access sign in code verification password login</textarea></label>
+<label>Technical<textarea>crash broken error screen blank loading frozen bug fails download crash error</textarea></label>
+</details>
+<p>Scores reflect the example vocabulary. Review ambiguous tickets manually.</p>
+</section>
+<section>
+<small>02 / K-MEANS</small>
+<h2>Color survey</h2>
+<p>Explore the sample landscape or choose a photo to extract its dominant colors.</p>
+<canvas width="240" height="120" aria-label="Image sample"></canvas>
+<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose photo">
+<label>Up to <select><option>3</option><option selected>5</option><option>8</option></select> colors</label>
+<article id="colors" aria-live="polite"></article>
+</section>
+</main>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</html>
