@@ -169,7 +169,7 @@ function calendar(i) {
     [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//NeuroDesk//Tasks//EN",
+      "PRODID:-//MarginLoop//Tasks//EN",
       "BEGIN:VEVENT",
       "UID:desk-" + i.id + "@localhost",
       "DTSTAMP:" +

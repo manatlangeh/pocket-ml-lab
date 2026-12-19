@@ -1,8 +1,8 @@
 # Pocket ML Lab
 
-## [NeuroDesk · AI research workspace](NeuroDesk/)
+## [MarginLoop · Study notes and spaced recall](MarginLoop/)
 
-Search documents with page citations, visualize related notes, and turn reports into tasks. Built with FastAPI, scikit-learn, SQLite and optional local Ollama generation. [See the screenshot and setup guide](NeuroDesk/README.md).
+Search course notes by meaning, check the original page and schedule flashcard reviews. Built with FastAPI, scikit-learn, SQLite and optional local Ollama generation. [See the screenshot and setup guide](MarginLoop/README.md).
 
 ## Browser demos
 

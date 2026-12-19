@@ -4,6 +4,7 @@ import os
 import re
 
 import httpx
+import semantic
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 
@@ -49,6 +50,9 @@ def retrieve(items, query, limit=5):
         scores = (features[:-1] @ features[:-1].mean(axis=0).T).A1
     else:
         scores = (features[:-1] @ features[-1:].T).toarray().ravel()
+        if semantic.encoder() and len(texts) <= 512:
+            dense = semantic.similarities(texts + [query])
+            scores = 0.42 * scores + 0.58 * (dense - 0.20).clip(min=0)
     hits = []
     for i in scores.argsort()[::-1]:
         p = passages[i]

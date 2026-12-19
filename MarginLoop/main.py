@@ -160,7 +160,7 @@ def research(q: Question):
                 format="json",
                 formatversion=2,
             ),
-            headers={"User-Agent": "NeuroDesk/1.0 (https://github.com/manatlangeh)"},
+            headers={"User-Agent": "MarginLoop/1.0 (https://github.com/manatlangeh)"},
             timeout=10,
         )
         return response.raise_for_status().json().get("query", {}).get("pages", [])

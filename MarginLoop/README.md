@@ -1,8 +1,8 @@
-# NeuroDesk
+# MarginLoop
 
 A local workspace for turning research into a plan. Import documents, ask for evidence, inspect the original passages, then turn an answer into a saved memory or a scheduled task.
 
-![NeuroDesk with the fictional Orbit launch workspace](workspace.png)
+![MarginLoop with the fictional Orbit launch workspace](workspace.png)
 
 ## Run locally
 
