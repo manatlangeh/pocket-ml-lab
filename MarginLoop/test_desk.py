@@ -100,3 +100,24 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(post.call_count, 2)
         self.assertNotIn("January", result["text"])
         self.assertIn("July", result["text"])
+
+    def test_review_lifecycle(self):
+        key = self.save()
+        card = dict(question="When?", excerpt="in July", source=key, page=1)
+
+        def cards():
+            return self.client.get("/api/state").json()["cards"]
+
+        for _ in range(2):
+            self.assertEqual(self.client.post("/api/cards", json=card).status_code, 200)
+        self.assertEqual(len(cards()), 1)
+        url = f"/api/cards/{cards()[0]['id']}/known"
+        self.assertEqual(self.client.post(url).status_code, 200)
+        self.assertEqual(self.client.post(url).status_code, 409)
+        self.assertEqual(cards()[0]["stage"], 1)
+        self.client.delete(f"/api/items/{key}")
+        self.assertEqual(cards(), [])
+
+    def test_reject_unverified_passage(self):
+        card = dict(question="When?", excerpt="in June", source=self.save(), page=1)
+        self.assertEqual(self.client.post("/api/cards", json=card).status_code, 409)

@@ -2,7 +2,8 @@ import io
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, timedelta
+import semantic
 from typing import Literal
 
 import httpx
@@ -44,6 +45,12 @@ def database():
             db.execute("""CREATE TABLE IF NOT EXISTS item(
                 id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, title TEXT,
                 body TEXT, due TEXT, done INTEGER DEFAULT 0)""")
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("""CREATE TABLE IF NOT EXISTS recall(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source INTEGER REFERENCES item(id) ON DELETE CASCADE,
+                question TEXT, excerpt TEXT, page INTEGER, scheduled TEXT,
+                stage INTEGER DEFAULT 0, UNIQUE(source,question,excerpt,page))""")
             yield db
     finally:
         db.close()
@@ -72,7 +79,68 @@ class Question(BaseModel):
 @app.get("/api/state")
 def state():
     rows = items()
-    return dict(items=rows, edges=graph(rows), model=os.getenv("NEURO_MODEL"))
+    with database() as db:
+        cards = [
+            dict(row)
+            for row in db.execute("""SELECT recall.*, item.title FROM recall
+            JOIN item ON item.id=recall.source ORDER BY scheduled, recall.id""")
+        ]
+    return dict(
+        items=rows,
+        edges=graph(rows),
+        model=os.getenv("NEURO_MODEL"),
+        hybrid=bool(semantic.encoder()),
+        cards=cards,
+        today=date.today().isoformat(),
+    )
+
+
+class Card(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    source: int
+    page: int = Field(ge=1)
+    excerpt: str = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/cards")
+def create_card(card: Card):
+    with database() as db:
+        row = db.execute("SELECT body FROM item WHERE id=?", (card.source,)).fetchone()
+        pages = row["body"].split("\f") if row else []
+        if card.page > len(pages) or card.excerpt not in pages[card.page - 1]:
+            raise HTTPException(409, "Passage missing from source page.")
+        db.execute(
+            """INSERT OR IGNORE INTO recall(source,question,excerpt,page,scheduled)
+            VALUES(?,?,?,?,?)""",
+            (
+                card.source,
+                card.question,
+                card.excerpt,
+                card.page,
+                date.today().isoformat(),
+            ),
+        )
+    return {}
+
+
+@app.post("/api/cards/{key}/{grade}")
+def review(key: int, grade: Literal["again", "known", "delete"]):
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if grade == "delete":
+            db.execute("DELETE FROM recall WHERE id=?", (key,))
+            return {}
+        row = db.execute("SELECT * FROM recall WHERE id=?", (key,)).fetchone()
+        if not row or row["scheduled"] > date.today().isoformat():
+            raise HTTPException(409, "Card already reviewed or removed.")
+        gaps = (1, 3, 7, 14, 30)
+        stage = min(row["stage"] + 1, len(gaps)) if grade == "known" else 0
+        due = date.today() + timedelta(days=gaps[max(0, stage - 1)])
+        db.execute(
+            "UPDATE recall SET stage=?,scheduled=? WHERE id=?",
+            (stage, due.isoformat(), key),
+        )
+    return {"due": due}
 
 
 @app.post("/api/items")

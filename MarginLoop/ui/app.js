@@ -5,25 +5,30 @@ const esc = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const tabs = ["Overview", "Documents", "Memories", "Tasks", "Knowledge graph"];
+const tabs = [
+  "Overview",
+  "Documents",
+  "Memories",
+  "Tasks",
+  "Knowledge graph",
+  "Review",
+];
 const kinds = ["", "Document", "Memory", "Task"];
-const icons = ["⌂", "▤", "✧", "☑", "◉"];
-let tab = 0,
+const icons = ["⌂", "▤", "✧", "☑", "◉", "↻"];
+let cards = [],
+  today,
+  due = [],
+  tab = 0,
   rows = [],
   edges = [],
   timer;
 const entry = $("#entry"),
   mode = $("#mode"),
   scope = $("#scope");
-$(".mesh").innerHTML =
-  '<svg viewBox="0 0 500 300" fill="none" stroke="#548974" stroke-opacity=".28">' +
-  Array.from(
-    { length: 40 },
-    (_, i) =>
-      `<path d="M0 ${230 + i * 3} C180 ${270 - i * 8} 260 ${-160 + i * 11} 520 ${125 + i * 3}"/>`,
-  ).join("") +
-  "</svg>";
-
+$(".mesh").innerHTML = `<svg viewBox="0 0 400 240" fill="none" stroke="#39318c">
+<g transform="translate(222 97) rotate(-24)">
+${Array.from({ length: 12 }, (_, i) => `<ellipse rx="137" ry="42" transform="rotate(${i * 15})" stroke-opacity=".64"/>`).join("")}
+<circle r="14" fill="#ff7147" stroke="none"/><circle cx="137" r="7" fill="#373398"/><circle cy="-81" r="5" fill="#373398"/></g></svg>`;
 function notify(msg) {
   clearTimeout(timer);
   $("#toast").textContent = msg;
@@ -53,9 +58,18 @@ async function api(path, data, method) {
 }
 async function refresh() {
   const state = await api("state");
+  cards = state.cards;
+  today = state.today;
+  due = cards.filter((c) => c.scheduled <= today);
+  tabs[5] = "Review · " + due.length;
   rows = state.items;
   edges = state.edges;
-  $("#model").textContent = state.model || "Extractive search";
+  $("#model").textContent = [
+    state.hybrid ? "MiniLM + keywords" : "Keyword search",
+    state.model,
+  ]
+    .filter(Boolean)
+    .join(" • ");
   const old = scope.value;
   scope.innerHTML =
     '<option value="">All sources</option>' +
@@ -92,8 +106,16 @@ function render() {
         `<button data-tab="${i}" class="${i === tab ? "active" : ""}"><span>${icons[i]}</span>${t}</button>`,
     )
     .join("");
-  $("#crumb").textContent = "Workspace  /  " + tabs[tab];
+  $("#crumb").textContent = "Notebook  /  " + tabs[tab];
   $("#home").hidden = tab !== 0;
+  if (tab === 5) {
+    const current = due[0];
+    $("#content").innerHTML = `<h1>Recall queue</h1>
+<p>${due.length} due today · ${cards.length} saved</p>
+${current ? `<article class="study"><small>ACTIVE RECALL</small><h2>${esc(current.question)}</h2><details><summary>Reveal passage</summary><p>${esc(current.excerpt)}</p><small>${esc(current.title)} · p. ${current.page}</small><div class="actions"><button data-grade="${current.id}/again">Again tomorrow</button><button class="primary" data-grade="${current.id}/known">Got it</button></div></details></article>` : `<article>${cards.length ? "All caught up. Next review on " + cards[0].scheduled : "Ask a question, then open a citation and choose Make flashcard."}</article>`}
+<h2>All cards</h2>${cards.map((c) => `<article><div class="line"><div><small>${c.scheduled}</small><h3>${esc(c.question)}</h3></div><button data-grade="${c.id}/delete">Remove</button></div></article>`).join("")}`;
+    return;
+  }
   const list = rows.filter((i) => !kinds[tab] || i.kind === kinds[tab]);
   if (tab === 3)
     list.sort(
@@ -101,13 +123,13 @@ function render() {
         a.done - b.done || (a.due || "9999").localeCompare(b.due || "9999"),
     );
   $("#content").innerHTML =
-    `<div class="line"><h2>${tab ? tabs[tab] : "Recent entries"} · ${list.length}</h2>
+    `<div class="line"><h2>${tab ? tabs[tab] : "On the desk"} · ${list.length}</h2>
  ${tab === 0 && rows.length ? '<button data-tab="4">Explore graph ↗</button>' : ""}</div>` +
     (tab === 4 && rows.length
       ? `<p>${edges.length} connections based on shared language. Select a node to inspect its source.</p>${map()}`
       : "") +
     (!rows.length
-      ? `<article><h2>Build your first workspace</h2><p>Import a PDF, save a memory or explore a sample product launch.</p><button data-demo="1">Load demo workspace →</button></article>`
+      ? `<article><h2>Start a study notebook</h2><p>Import a PDF, save a memory or try a physics revision session.</p><button data-demo="1">Try physics notes →</button></article>`
       : list.length
         ? `<div class="grid">${(tab ? list : list.slice(0, 6)).map(card).join("")}</div>`
         : "<p>Nothing here yet. Use New entry to get started.</p>");
@@ -188,6 +210,13 @@ document.addEventListener("click", async (e) => {
   if (!target) return;
   const d = target.dataset;
   const item = rows.find((i) => i.id === Number(Object.values(d)[0]));
+  if (d.grade) {
+    if (d.grade.endsWith("/delete") && !confirm("Remove card?")) return;
+    target.disabled = true;
+    const result = await api("cards/" + d.grade, {});
+    await refresh();
+    if (result.due) notify("Next review · " + result.due);
+  }
   if (d.tab) {
     tab = +d.tab;
     render();
@@ -197,30 +226,32 @@ document.addEventListener("click", async (e) => {
     for (const [kind, title, body] of [
       [
         "Document",
-        "Orbit launch brief",
-        "Orbit launches on 14 July. The pilot targets 40 design teams. Success means 70% weekly retention.",
+        "Capacitors · Class 12",
+        "A capacitor stores energy in the electric field between its plates. Stored energy is one half times capacitance times voltage squared.",
       ],
       [
         "Memory",
-        "Orbit team preferences",
-        "Orbit design teams prefer short video walkthroughs to onboarding emails.",
+        "A mistake worth remembering",
+        "With a battery connected, voltage stays fixed. Disconnect the battery and the capacitor keeps its charge.",
       ],
       [
         "Task",
-        "Prepare Orbit demo",
-        "Record a video walkthrough for the July pilot.",
+        "Redo question 7",
+        "Sketch the electric field before using the parallel plate capacitor formula.",
       ],
     ])
       await api("items", { kind, title, body });
     await refresh();
-    $("#ask textarea").value =
-      "When does Orbit launch and who is the pilot for?";
+    $("#ask textarea").value = "Where is energy stored in a capacitor?";
   }
   if (d.toggle) {
     await api("toggle/" + d.toggle, {});
     await refresh();
   }
-  if (d.remove && confirm("Delete this entry and clear visible answers?")) {
+  if (
+    d.remove &&
+    confirm("Delete entry, its flashcards and visible answers?")
+  ) {
     await api("items/" + d.remove, undefined, "DELETE");
     $("#answers").replaceChildren();
     await refresh();
@@ -242,7 +273,7 @@ mode.onchange = () => {
   scope.hidden = mode.value === "Wikipedia";
   $("#ask textarea").placeholder = scope.hidden
     ? "Search English Wikipedia (sends query online)…"
-    : "Ask a question about your workspace…";
+    : "Ask a question about your notes…";
 };
 $("#ask textarea").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
@@ -289,12 +320,23 @@ $("#ask").onsubmit = async (e) => {
       const citations = result.hits.map(
         (h, i) => `[${i + 1}] ${h.title} · p. ${h.page}`,
       );
-      result.hits.forEach((h, i) =>
-        box.insertAdjacentHTML(
-          "beforeend",
-          `<details><summary>${esc(citations[i])}</summary>${esc(h.text)}</details>`,
-        ),
-      );
+      result.hits.forEach((h, i) => {
+        const detail = document.createElement("details");
+        detail.innerHTML = `<summary>${esc(citations[i])}</summary><p>${esc(h.text)}</p>`;
+        action(detail, "Make flashcard", async () => {
+          const question = prompt("Question for future review", query)?.trim();
+          if (!question) return;
+          await api("cards", {
+            question,
+            source: h.id,
+            page: h.page,
+            excerpt: h.text,
+          });
+          await refresh();
+          notify("Saved in Review");
+        });
+        box.append(detail);
+      });
       const bar = document.createElement("div");
       bar.className = "actions";
       box.append(bar);
