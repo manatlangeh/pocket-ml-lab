@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>MarginLoop • Physics notebook</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong><b>∿</b> MarginLoop</strong
+    ><a href="https://github.com/manatlangeh/pocket-ml-lab/tree/main/MarginLoop"
+      >Source code ↗</a
+    >
+  </header>
+  <main>
+    <section>
+      <small>PHYSICS &nbsp; / &nbsp; CLASS 12</small>
+      <h1>Ask the margins.</h1>
+      <p>
+        Find a passage in six sample notes. Turn it into a question for later.
+      </p>
+      <svg viewBox="0 0 300 280" aria-hidden="true"></svg>
+      <form>
+        <input
+          aria-label="Search sample notes"
+          maxlength="180"
+          required
+          value="Where is energy stored in a capacitor?"
+        /><button>Search ↗</button>
+      </form>
+      <div id="examples"></div>
+    </section>
+    <div class="tabs">
+      <button id="study">Notebook</button><button id="queue">Review</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <footer>
+      Browser demo · Sample questions use precomputed MiniLM rankings. Custom
+      searches match keywords. Cards stay in this browser.
+      <button id="reset">Clear cards</button>
+    </footer>
+  </main>
+  <script src="notes.js"></script>
+  <script src="app.js"></script>
+</html>

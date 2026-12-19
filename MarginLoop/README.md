@@ -1,5 +1,7 @@
 # MarginLoop
 
+[Try the browser demo](https://marginloop-manatlangeh.wakingchalk64.chatgpt.site) · [Interview walkthrough](WALKTHROUGH.md)
+
 **Where does a capacitor store energy?** Ask your notes, check the exact passage, then turn it into a question to revisit tomorrow. MarginLoop keeps the answer attached to the page you studied.
 
 ![MarginLoop with Class 12 physics notes](workspace.png)
@@ -90,3 +92,10 @@ flowchart LR
 ## Verification
 
 Run `python -m unittest -v`. Tests use temporary databases and mocked model responses. They cover page attribution, source isolation, empty evidence, graph links, task state, deletion, malformed files, request validation, summary ranking, generation fallback and citation rejection.
+
+
+## Browser demo and model checks
+
+The public demo uses six original sample passages and browser-local cards. Preset results are computed ahead of time. Custom questions use keyword overlap. Uploads, model inference and private notes stay in the local app. Run `python -m demo.build` from this directory with MiniLM installed to rebuild the preset data. Open demo/index.html to try the static version.
+
+For a live generation smoke test, run `ollama pull qwen2.5:1.5b`, set NEURO_MODEL to qwen2.5:1.5b and run `python check_ollama.py` with Ollama running. Both answer and reviewed report returned the expected electric field evidence and [1] citation in a local CPU test. The script fails if either path falls back to excerpts.

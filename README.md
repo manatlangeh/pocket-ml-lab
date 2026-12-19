@@ -2,6 +2,8 @@
 
 ## [MarginLoop · Study notes and spaced recall](MarginLoop/)
 
+[Try the browser demo](https://marginloop-manatlangeh.wakingchalk64.chatgpt.site) · [Interview walkthrough](MarginLoop/WALKTHROUGH.md)
+
 Search course notes by meaning, check the original page and schedule flashcard reviews. Built with FastAPI, scikit-learn, SQLite and optional local Ollama generation. [See the screenshot and setup guide](MarginLoop/README.md).
 
 ## Browser demos

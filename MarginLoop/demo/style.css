@@ -1,0 +1,166 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #f8f7f2;
+  max-width: 1040px;
+  margin: auto;
+  padding: 0 5%;
+  color: #232044;
+  font: 16px/1.55 system-ui;
+}
+header,
+strong,
+form,
+.tabs,
+#examples {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  justify-content: space-between;
+  padding: 26px 0;
+}
+strong {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+b,
+button {
+  background: #403795;
+  color: white;
+  border-radius: 10px;
+  padding: 11px 18px;
+}
+b {
+  padding: 0 9px;
+  font-size: 25px;
+}
+a,
+button {
+  font-size: 14px;
+  font-weight: 600;
+}
+a {
+  color: #403795;
+  text-decoration: none;
+}
+button {
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.9);
+}
+section {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  background-color: #e6e3fc;
+  background-image:
+    linear-gradient(#7262c514 1px, transparent 1px),
+    linear-gradient(90deg, #7262c514 1px, transparent 1px);
+  background-size: 22px 22px;
+  padding: 5%;
+}
+small {
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+  color: #524894;
+}
+h1 {
+  font: italic clamp(39px, 6vw, 74px) Georgia;
+  letter-spacing: -0.055em;
+  margin: 14px 0 0;
+  color: #302772;
+}
+section p {
+  max-width: 60%;
+  margin: 10px 0 24px;
+}
+svg {
+  position: absolute;
+  right: 1%;
+  top: 0;
+  width: 34%;
+  z-index: -1;
+}
+form {
+  background: white;
+  padding: 10px;
+  border-radius: 15px;
+  box-shadow: 0 6px 20px #37247913;
+}
+input {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  font: inherit;
+  padding: 6px;
+}
+#examples {
+  flex-wrap: wrap;
+  margin-top: 16px;
+  gap: 6px;
+}
+#examples button,
+.tabs button,
+footer button {
+  background: transparent;
+  color: #39346b;
+  padding: 7px 12px;
+}
+#examples button {
+  border: 1px solid #c0bbe4;
+  background: #f3f2fc;
+}
+.tabs {
+  margin: 22px 0 14px;
+}
+.tabs [aria-pressed="true"] {
+  background: #dddaf4;
+}
+article {
+  background: white;
+  border: 1px solid #e3e2dc;
+  border-left: 4px solid #f4825a;
+  border-radius: 14px;
+  padding: 22px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+article p {
+  font: 23px/1.45 Georgia;
+  margin: 12px 0 20px;
+}
+article button {
+  margin-right: 8px;
+}
+footer {
+  font-size: 13px;
+  padding: 16px 0 40px;
+  color: #575568;
+}
+@media (max-width: 640px) {
+  svg {
+    width: 25%;
+    opacity: 0.65;
+  }
+  section p {
+    max-width: 100%;
+  }
+  header strong {
+    font-size: 18px;
+  }
+  form button {
+    padding: 10px;
+  }
+  #examples button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  article p {
+    font-size: 20px;
+  }
+}
