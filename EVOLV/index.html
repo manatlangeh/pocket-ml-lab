@@ -75,10 +75,16 @@
           <button data-panel="world" aria-pressed="true">
             <i data-icon="world"></i>World
           </button>
-          <button data-panel="animal"><i data-icon="scan"></i>Creature</button>
+          <button data-panel="planet"><i data-icon="sun"></i>Planet</button
+          ><button data-panel="animal"><i data-icon="scan"></i>Creature</button>
         </div>
         <div class="inner" id="world">
           <div id="forkInfo" hidden></div>
+          <div class="quick">
+            <button id="make" class="primary">
+              <i data-icon="plus"></i>Create life</button
+            ><button id="trees">Family trees</button>
+          </div>
           <section class="block">
             <div class="row">
               <h2>Population</h2>
@@ -175,6 +181,53 @@
             <div id="log"></div>
           </section>
         </div>
+        <div class="inner" id="planet" hidden>
+          <div class="block">
+            <div class="row">
+              <h2 id="season"></h2>
+              <span class="meta" id="day"></span>
+            </div>
+            <div class="biomes">
+              <div><b>Arctic</b><span id="polar"></span></div>
+              <div><b>Open ocean</b><span id="openwater"></span></div>
+              <div><b>Tropics</b><span id="warm"></span></div>
+            </div>
+            <p class="meta">
+              North is cold and favours armour. Tropical heat costs energy.
+              Light affects sight. Each season lasts one simulated minute.
+            </p>
+            <label for="flow"
+              >Current strength <output id="flowOut"></output
+            ></label>
+            <input
+              id="flow"
+              type="range"
+              min="0"
+              max="150"
+              step="5"
+              value="55"
+            />
+          </div>
+          <div class="block">
+            <h2>Change the planet</h2>
+            <div class="actions">
+              <button id="divide">Raise ridge</button
+              ><button id="ice">Ice age</button
+              ><button id="volcano">Erupt vent</button
+              ><button id="extinction">Extinction</button>
+            </div>
+            <p id="planetNote" class="meta"></p>
+            <div id="islands"></div>
+          </div>
+          <div class="block">
+            <h2>Social activity</h2>
+            <div id="society"></div>
+            <p class="meta">
+              Counts since release of the original founders. Select a creature
+              to see its nearest peer and remembered danger.
+            </p>
+          </div>
+        </div>
         <div class="inner" id="animal" hidden>
           <div id="empty">
             <h2>Find a swimmer</h2>
@@ -198,6 +251,8 @@
               <div class="row"><span>Energy</span><span id="fuel"></span></div>
               <div class="track"><div id="energy"></div></div>
               <p id="family" class="meta"></p>
+              <p id="social" class="meta"></p>
+              <button id="kin" class="wide">Explore family tree</button>
             </div>
             <div class="block">
               <h2>Inherited traits</h2>
@@ -208,9 +263,9 @@
               <h2>Neural activity</h2>
               <svg
                 id="neural"
-                viewBox="0 0 302 168"
+                viewBox="0 0 302 212"
                 role="img"
-                aria-label="Six sensors, five hidden neurons and two outputs"
+                aria-label="Nine sensors, five hidden neurons and two outputs"
               ></svg>
               <p class="meta">
                 Lines show connections. Bright nodes are active. Mint means
@@ -262,13 +317,33 @@
         Fast swimming and long sight cost energy. Big swimmers take wider bites
         but turn more slowly.
       </p>
+      <h3>Breed your own line</h3>
+      <p>
+        Choose Create life, design a founder and tap the water. The creator
+        pauses the clock while you edit. Open Family trees to find your line
+        even if it dies out. Each branch records actual parents and offspring.
+      </p>
+      <h3>Read the signals</h3>
+      <p>
+        Light pulses broadcast a threat or a hunt. A purple line connects a
+        selected swimmer to its closest peer in range. A red circle marks a
+        danger it remembers. Social hunters can follow one another’s targets.
+        Loyalty determines whether a hunter shares a catch.
+      </p>
+      <h3>Planet</h3>
+      <p>
+        Try raising a ridge to separate east and west. Daylight changes sight
+        and winter reduces food. An ice age cuts food for 30 seconds. The orange
+        vent damages swimmers inside its ring for 14 seconds after eruption.
+        Extinction rolls a 70% loss chance for each swimmer.
+      </p>
       <h3>Where the AI comes in</h3>
       <p>
-        Six signals feed a tiny neural network that controls turning and thrust.
-        The starting brains already have basic reflexes. At 106 energy, an adult
-        can pass on its traits and brain to a child. Mutation chance applies to
-        each of 50 inherited numbers. Successful families spread through
-        reproduction.
+        Nine signals feed a tiny neural network that controls turning and
+        thrust. The starting brains already have basic reflexes. At 106 energy,
+        an adult can pass on its traits and brain to a child. Mutation chance
+        applies to each of 80 inherited numbers. Successful families spread
+        through reproduction.
       </p>
       <p>
         Generation shows the deepest living family line. It can drop when that
@@ -305,5 +380,6 @@
     <script src="ocean.js"></script>
     <script src="art.js"></script>
     <script src="desk.js"></script>
+    <script src="lab.js"></script>
   </body>
 </html>

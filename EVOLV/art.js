@@ -154,14 +154,18 @@ const Reef = (() => {
     0.3 + rand(),
     rand() * TAU,
   ]);
-  const shapes = new Map();
-  function sprite(hunter, tint) {
-    const key = (hunter ? 20 : 0) + Math.floor(tint * 12);
-    if (shapes.has(key)) return shapes.get(key);
-    const c = buffer(320, 320);
-    c.translate(160, 160);
-    c.scale(4, 4);
-    const hue = hunter ? 345 + tint * 29 : 156 + tint * 31;
+  const shapes = new WeakMap();
+  function hueOf(a) {
+    return a.hunter ? 327 + a.dna.colour * 68 : 129 + a.dna.colour * 88;
+  }
+  function sprite(a) {
+    const d = a.dna,
+      hunter = a.hunter;
+    if (shapes.has(d)) return shapes.get(d);
+    const c = buffer(224, 224);
+    c.translate(112, 112);
+    c.scale(2.8 * (1.65 - d.build * 0.65), 2.8 * d.build);
+    const hue = hueOf(a);
     const col = (l, a = 1) => `hsla(${hue},96%,${l}%,${a})`;
     const path = (d, fill, stroke, width = 0.6) => {
       const p = new Path2D(d);
@@ -183,7 +187,20 @@ const Reef = (() => {
     for (let side of [-1, 1]) {
       c.save();
       c.scale(1, side);
-      // Lancers carry swept, angular fins. Gliders have a transparent bell.
+      for (let k = 1; k < Math.round(d.fins); k++) {
+        const span = (hunter ? 15 : 10) + k * 2;
+        path(
+          `M -2 2 Q -7 ${span} ${-12 - k * 5} ${span - k} L -8 1 Z`,
+          g,
+          col(82, 0.8),
+        );
+        path(`M -5 3 L ${-12 - k * 5} ${span - k}`, null, col(90, 0.6), 0.5);
+      }
+      for (let k = 0; k < Math.round(d.spikes); k++) {
+        const x = 6 - k * 3;
+        path(`M${x} 3 l-2 ${5 + 2 * d.armour} l-1 -6Z`, col(86), col(90));
+      }
+
       if (hunter) {
         path(
           "M 9 2 Q 3 9 -13 14 L -6 6 L -17 8 Q -8 3 -5 0 Z",
@@ -207,13 +224,35 @@ const Reef = (() => {
     );
     path("M 7 0 Q 2 -3 -8 0 Q 2 3 7 0", col(93));
     for (const side of [-1, 1]) {
-      for (let k = 0; k < 4; k++)
-        circle(c, -2 * k, side * (2.8 + 0.5 * Math.sin(k)), 0.55, col(95));
-      circle(c, 5.6, side * 2.6, 1.12, "#103041");
-      circle(c, 6, side * 2.5, 0.48, "#fff");
+      const style = Math.round(d.pattern);
+      for (let k = 0; k < 4; k++) {
+        if (style === 0)
+          circle(c, -2 * k, side * (2.8 + 0.5 * Math.sin(k)), 0.74, col(96));
+        if (style === 1)
+          path(`M${-2 * k} 0 l-1 ${side * 4}`, null, col(22, 0.75), 0.8);
+      }
+      if (style === 2)
+        path(
+          `M4 ${side * 2} Q0 ${side * 5} -9 ${side * 4}`,
+          null,
+          col(99, 0.9),
+          1,
+        );
+      if (d.armour > 0.46)
+        path(
+          `M4 0 L-2 ${side * 4} L-7 0Z`,
+          col(24, d.armour * 0.8),
+          col(91),
+          0.6,
+        );
+      for (let i = 0; i < Math.round(d.eyes); i++) {
+        const x = 6.4 - i * 2.8;
+        circle(c, x, side * 2.75, 1.16, "#092336");
+        circle(c, x + 0.36, side * 2.56, 0.52, "#fff");
+      }
     }
     glow(c, 1, 0, 6, hunter ? "#fff5dfac" : "#e0fffba0");
-    shapes.set(key, c.canvas);
+    shapes.set(d, c.canvas);
     return c.canvas;
   }
   function drawAnimal(c, a, t, id) {
@@ -223,11 +262,23 @@ const Reef = (() => {
     const size = a.traits[2] * (a.hunter ? 1.38 : 1);
     const phase = t * (a.hunter ? 5 : 6.4) * a.traits[0] + a.phase;
     const color = a.hunter ? coral : mint;
+    c.globalAlpha *= 1 - 0.32 * a.dna.camouflage;
+    if (a.pulse > 0) {
+      c.beginPath();
+      c.arc(0, 0, 12 + 1.2 * (16 - a.pulse), 0, TAU);
+      c.strokeStyle =
+        color +
+        Math.round(a.pulse * 7)
+          .toString(16)
+          .padStart(2, "0");
+      c.lineWidth = 1.25;
+      c.stroke();
+    }
     c.scale(size, size);
     for (let k = -1; k <= 1; k++) {
       c.beginPath();
       c.moveTo(-6, k * 3);
-      const end = (a.hunter ? 33 : 31) * a.traits[0] - (k ? 6 : 0);
+      const end = (a.hunter ? 33 : 31) * a.dna.tail - (k ? 6 : 0);
       const wave = Math.sin(phase + k * 0.45) * 5;
       c.bezierCurveTo(
         -17,
@@ -243,7 +294,7 @@ const Reef = (() => {
       circle(c, -end, k * 5 + Math.cos(phase) * 5, k ? 0.75 : 1, color + "ab");
     }
     c.scale(1, 0.93 + 0.11 * Math.cos(phase));
-    c.drawImage(sprite(a.hunter, a.tint), -40, -40, 80, 80);
+    c.drawImage(sprite(a), -40, -40, 80, 80);
     c.restore();
     if (id === a.id) {
       c.save();
@@ -256,6 +307,90 @@ const Reef = (() => {
       c.stroke();
       c.restore();
     }
+  }
+  function portrait(canvas, a) {
+    const c = canvas.getContext("2d");
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.save();
+    c.translate(canvas.width * 0.65, canvas.height * 0.46);
+    const scale = Math.min(canvas.width / 104, canvas.height / 65);
+    c.scale(scale, scale);
+    drawAnimal(c, { ...a, x: 0, y: 0, dir: -0.24, phase: 0.4 }, 0.24, null);
+    c.restore();
+  }
+  function planet(c, w, t) {
+    const sky = w.sky;
+    const water = c.createLinearGradient(0, 0, 0, H);
+    water.addColorStop(0, w.ice ? "#6accff85" : "#368ffe40");
+    water.addColorStop(0.4, w.ice ? "#387bb962" : "#205a9904");
+    water.addColorStop(1, w.ice ? "#32758954" : "#02c08034");
+    c.fillStyle = water;
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(3,1,30," + 0.48 * (1 - sky.light) + ")";
+    c.fillRect(0, 0, W, H);
+    // The same velocity field drives streamlines and the simulation.
+    if (w.flow) {
+      c.lineWidth = 1.15;
+      for (let i = 0; i < 86; i++) {
+        const x = (i * 387.7) % W,
+          y = 27 + ((i * 199.2) % (H - 50)),
+          [dx, dy] = Ocean.current(w, x, y);
+        const f = (i * 0.37 + t * 0.3) % 1;
+        c.strokeStyle =
+          "rgba(125,228,255," + 0.24 * Math.sin(f * Math.PI) + ")";
+        c.beginPath();
+        c.moveTo(x + dx * f * 6, y + dy * f * 6);
+        c.lineTo(x + dx * (6 * f + 1.8), y + dy * (6 * f + 1.8));
+        c.stroke();
+      }
+    }
+    c.save();
+    const ice = w.ice ? 125 : 14 + sky.cold * 45;
+    for (let x = -10; x < W + 20; x += 32) {
+      const length = ice * (0.54 + 0.45 * Math.sin(x * 37));
+      c.fillStyle = "#81cafd3d";
+      c.strokeStyle = "#9fdaff40";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x - 6, 0);
+      c.lineTo(x + 11, length);
+      c.lineTo(x + 30, length * 0.68);
+      c.lineTo(x + 43, 0);
+      c.fill();
+      c.stroke();
+    }
+    if (w.divide) {
+      for (let i = 0; i < 64; i++) {
+        const x = W / 2 + Math.sin(i * 2) * 6,
+          y = (H * i) / 63;
+        circle(c, x, y, 16 + Math.sin(i) * 4, "#0a1524");
+        circle(c, x - 3, y - 3, 9 + Math.cos(i) * 3, "#273a50");
+        circle(c, x - 5, y - 7, 3, "#55788c");
+      }
+    }
+    c.translate(Ocean.vent.x, Ocean.vent.y);
+    const active = w.eruption > 0;
+    glow(c, 0, 0, active ? 155 : 65, active ? "#ff4c17bf" : "#eb864333");
+    for (let i = 0; i < 13; i++) {
+      c.rotate(TAU / 13);
+      circle(c, 22, 0, 10 + Math.sin(i * 5) * 5, "#172538");
+      circle(c, 19, -3, 7, "#443039");
+      circle(c, 15, -2, 3, "#b76346");
+    }
+    circle(c, 0, 0, 16, "#251c29");
+    glow(c, 0, 0, 21, active ? "#ffe596ff" : "#ed653aaa");
+    if (active) {
+      c.beginPath();
+      c.arc(0, 0, 105, 0, TAU);
+      c.strokeStyle = "#ff825e99";
+      c.stroke();
+      for (let i = 0; i < 80; i++) {
+        c.rotate(2.4);
+        const f = (i * 0.127 + t * 0.54) % 1;
+        circle(c, f * 104, 0, 1.9 * (1 - f) + 0.6, "#ffb360");
+      }
+    }
+    c.restore();
   }
   const speck = buffer(64, 64);
   glow(speck, 32, 32, 32, "#ffba393e");
@@ -298,6 +433,7 @@ const Reef = (() => {
       ch * (0.5 - (cam.y * cam.z) / H),
     );
     c.drawImage(backdrop, 0, 0);
+    planet(c, w, t);
     c.fillStyle = w.drought ? "#6a422537" : "#00000000";
     if (w.drought) c.fillRect(0, 0, W, H);
     for (const [x, y, r, p] of motes) {
@@ -313,12 +449,26 @@ const Reef = (() => {
     if (selected) {
       c.save();
       const color = selected.hunter ? coral : mint;
-      const sight = Ocean.sight(selected);
+      const sight = Ocean.sight(selected, w.sky);
       circle(c, selected.x, selected.y, sight, color + "0a");
       c.strokeStyle = color + "6a";
       c.setLineDash([4, 6]);
       c.lineWidth = 1;
       c.stroke();
+      if (selected.memory) {
+        const { x, y } = selected.memory;
+        circle(c, x, y, 36, "#ff70641c");
+        c.strokeStyle = coral;
+        c.stroke();
+      }
+      const peer = w.agents.find((p) => p.id === selected.neighbor);
+      if (peer) {
+        c.strokeStyle = "#cbafff";
+        c.beginPath();
+        c.moveTo(selected.x, selected.y);
+        c.lineTo(peer.x, peer.y);
+        c.stroke();
+      }
       if (selected.target) {
         c.beginPath();
         c.moveTo(selected.x, selected.y);
@@ -385,5 +535,15 @@ const Reef = (() => {
     }
     return result;
   }
-  return { paint, pick, position, clampCam, mint, coral, gold, sprite };
+  return {
+    paint,
+    pick,
+    position,
+    clampCam,
+    mint,
+    coral,
+    gold,
+    sprite,
+    portrait,
+  };
 })();

@@ -91,13 +91,14 @@ all("[data-speed]").forEach(
 );
 function switchPanel(to) {
   panel = to;
-  for (const name of ["world", "animal"]) $("#" + name).hidden = name !== to;
+  for (const name of ["world", "planet", "animal"])
+    $("#" + name).hidden = name !== to;
   all("[data-panel]").forEach((el) => pressed(el, el.dataset.panel === to));
-  if (to === "world") {
+  if (to !== "animal") {
     following = false;
     selected = null;
   }
-  if (to === "animal") chooseTool("");
+  chooseTool("");
   $("aside").scrollTop = 0;
   update();
 }
@@ -236,6 +237,10 @@ function update() {
       notice("That swimmer is gone. Pick another.");
     }
   }
+  if (panel === "planet") {
+    showPlanet(w);
+    return;
+  }
   if (panel === "animal") {
     inspect();
     return;
@@ -277,11 +282,14 @@ function diagram(agent) {
     "Danger",
     "Energy",
     "Drift",
+    "Peer",
+    "Memory",
+    "Home",
   ];
   const outputs = ["Turn", "Thrust"];
   const layers = [agent.inputs, agent.hidden, [agent.turn, agent.thrust]];
   const x = [78, 154, 228];
-  const y = (i, j) => 84 + (j - (layers[i].length - 1) / 2) * [27, 30, 60][i];
+  const y = (i, j) => 106 + (j - (layers[i].length - 1) / 2) * [23, 38, 72][i];
   let svg = "";
   for (let i = 0; i < 2; i++)
     layers[i + 1].forEach((v, j) =>
@@ -311,13 +319,19 @@ function inspect() {
   set("#behavior", p.state);
   set("#follow", following ? "Release" : "Follow");
   set("#life", "Gen " + p.generation + " · " + Math.floor(p.age) + "s old");
-  const c = $("#portrait").getContext("2d");
-  c.clearRect(0, 0, 200, 140);
-  c.save();
-  c.translate(105, 70);
-  c.rotate(-0.41);
-  c.drawImage(Reef.sprite(p.hunter, p.tint), -171, -171, 342, 342);
-  c.restore();
+  Reef.portrait($("#portrait"), p);
+  set(
+    "#social",
+    (p.label ? p.label + " · " : "") +
+      Ocean.zone(p) +
+      " · " +
+      (p.memory
+        ? "Danger memory " +
+          Math.ceil((p.memory.until - world().tick) / HZ) +
+          "s"
+        : "No danger stored") +
+      (p.hunter ? " · " + p.assists + " shared · " + p.thefts + " kept" : ""),
+  );
   set("#fuel", Math.ceil(p.energy) + " / 106 to breed");
   $("#energy").style.width = Math.min(100, (100 * p.energy) / 106) + "%";
   set(
@@ -340,8 +354,9 @@ function inspect() {
       p.founder +
       ". " +
       p.mutations +
-      " of 50 genes mutated at birth.",
+      " of 80 genes mutated at birth.",
   );
+  $("#genes").insertAdjacentHTML("beforeend", bodySummary(p));
   diagram(p);
 }
 function select(p) {
@@ -370,6 +385,7 @@ $("#follow").onclick = () => {
   update();
 };
 const toolNames = {
+  custom: "Release founder",
   bloom: "Place bloom",
   meteor: "Place impact",
   hunter: "Add hunters",
@@ -455,6 +471,16 @@ for (const el of [canvasA, canvasB]) {
     }
     const point = pos(e);
     if (tool) {
+      if (tool === "custom") {
+        const p = Ocean.release(world(), design, point);
+        chooseTool("");
+        if (!p) notice("Population limit reached");
+        else {
+          select(p);
+          notice(p.label + " #" + p.id + " released");
+        }
+        return;
+      }
       const ok = Ocean.intervene(world(), tool, point);
       chooseTool("");
       if (!ok) notice("Population limit reached");
@@ -468,6 +494,7 @@ for (const el of [canvasA, canvasB]) {
   };
 }
 function dialog(title, html) {
+  modal.classList.remove("large");
   set("#heading", title);
   $("#body").innerHTML = html;
   modal.showModal();
