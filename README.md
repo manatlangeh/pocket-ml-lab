@@ -1,5 +1,13 @@
 # Pocket ML Lab
 
+## [EVOLV · A living ocean](EVOLV/)
+
+[Play EVOLV](https://evolv-manatlangeh.wakingchalk64.chatgpt.site) · [How the swimmers evolve](EVOLV/README.md)
+
+Follow a swimmer, watch its neural network and split the ocean to test how a change in food affects survival.
+
+[![EVOLV simulation](EVOLV/reef.jpg)](EVOLV/)
+
 ## [MarginLoop · Study notes and spaced recall](MarginLoop/)
 
 [Try the browser demo](https://marginloop-manatlangeh.wakingchalk64.chatgpt.site) · [Interview walkthrough](MarginLoop/WALKTHROUGH.md)
